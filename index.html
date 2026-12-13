@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pointage">
+<meta name="theme-color" content="#F4F6FA">
+<title>Pointage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view" aria-live="polite"></main>
+<nav id="tabs" aria-label="Navigation">
+  <button type="button" data-tab="home">Pointer</button>
+  <button type="button" data-tab="hist">Historique</button>
+  <button type="button" data-tab="export">Export</button>
+  <button type="button" data-tab="settings">Réglages</button>
+</nav>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="xlsx.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
