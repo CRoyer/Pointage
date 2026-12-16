@@ -1,5 +1,5 @@
 /* Cache hors connexion. Changer VERSION à chaque mise à jour des fichiers. */
-var VERSION = 'pointage-v2';
+var VERSION = 'pointage-v3';
 var FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'xlsx.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

@@ -165,6 +165,9 @@
       '<label class="field">Rayon de détection<select id="radius">' + [100, 200, 300, 500].map(function (r) { return '<option value="' + r + '"' + (settings.radius === r ? ' selected' : '') + '>' + r + ' m</option>'; }).join('') + '</select></label>' +
       (b ? '<button type="button" class="link" style="align-self:flex-start;padding-left:0;color:var(--orange-ink)" data-act="clear-bank">Effacer la position</button>' : '') +
       '</section>' +
+      '<section class="card"><h2>Pointage automatique</h2><p class="muted">Avec l\u2019app Raccourcis de l\u2019iPhone, une automatisation « Arriver » / « Quitter » sur la banque ouvre ces liens et pointe à l\u2019heure de détection. Utilisez alors l\u2019app depuis Safari (pas depuis l\u2019icône), pour que les deux partagent les mêmes données.</p>' +
+      '<p class="small" style="word-break:break-all"><strong>Arrivée :</strong> ' + esc(location.origin + location.pathname) + '?auto=IN&amp;t=<em>heure</em></p>' +
+      '<p class="small" style="word-break:break-all"><strong>Départ :</strong> ' + esc(location.origin + location.pathname) + '?auto=OUT&amp;t=<em>heure</em></p></section>' +
       '<section class="card"><h2>Sauvegarde</h2><p class="muted">Vos pointages sont gardés uniquement sur ce téléphone. Faites une sauvegarde de temps en temps, et avant de changer d’iPhone.</p>' +
       '<button type="button" class="btn secondary" data-act="backup">Exporter une sauvegarde</button>' +
       '<label class="btn secondary" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Restaurer une sauvegarde<input type="file" id="restore" accept=".json,application/json" style="display:none"></label>' +
@@ -296,6 +299,25 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 
+  /* Pointage automatique déclenché par un raccourci iPhone : ?auto=IN|OUT&t=HH:MM[&d=AAAA-MM-JJ] */
+  function handleAuto() {
+    var q = new URLSearchParams(location.search), dir = (q.get('auto') || '').toUpperCase();
+    if (dir !== 'IN' && dir !== 'OUT') return;
+    var n = new Date(), t = (q.get('t') || '').trim(), d = (q.get('d') || '').trim();
+    if (!/^\d{1,2}[:h.]\d{2}$/.test(t)) t = C.hhmm(n); else { var tp = t.split(/[:h.]/); t = C.pad(+tp[0]) + ':' + tp[1]; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = C.isoDate(n);
+    history.replaceState(null, '', location.pathname);
+    var stats = C.dayStats(C.dayEntries(entries, d), null);
+    if (stats.nextDir !== dir) { toast('Pointage ' + dir + ' automatique ignoré : vous êtes déjà pointé ' + dir + '.'); return; }
+    if (stats.last && Math.abs(C.mins(stats.last.time) - C.mins(t)) < 2 && stats.last.date === d) { toast('Pointage déjà enregistré.'); return; }
+    var m = C.mins(t), type;
+    if (dir === 'IN') type = stats.last && stats.last.dir === 'OUT' && stats.last.type !== 'entree' ? stats.last.type : 'entree';
+    else type = m >= 11 * 60 && m <= 14 * 60 + 30 && !stats.sorted.some(function (e) { return e.dir === 'OUT' && e.type === 'dej'; }) ? 'dej' : m >= 16 * 60 ? 'entree' : 'sortie';
+    entries.push({ id: uid(), date: d, time: t, dir: dir, type: type, src: 'Auto', created: Date.now() });
+    save(); ui.tab = 'home'; ui.type = null;
+    toast('Pointage ' + dir + ' automatique enregistré à ' + t + '.');
+  }
+  handleAuto();
   render();
   locate();
 })();
